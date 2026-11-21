@@ -1,33 +1,70 @@
+"""CLI: mở phiên -> nhận câu hỏi -> chạy RAG -> hiển thị câu trả lời và nguồn."""
+
+import sys
 import uuid
+from pathlib import Path
+
+from llama_index.core.chat_engine.types import AgentChatResponse
+
+# Hỗ trợ cả `python src/main.py` và `python -m src.main`.
+SRC_DIR = str(Path(__file__).resolve().parent)
+if SRC_DIR not in sys.path:
+    sys.path.insert(0, SRC_DIR)
+
 from generation.llm import generate_answer
 
-def main():
-    # Tự sinh 1 mã phiên ngẫu nhiên khi mở app (thoát app là mất mã này -> mất lịch sử)
+
+def read_question() -> str | None:
+    """Bỏ qua câu hỏi trống; trả về None khi người dùng gõ 'q'."""
+    while True:
+        question = input("Sinh viên: ").strip()
+        if question.lower() == "q":
+            return None
+        if question:
+            return question
+
+
+def run_rag(session_id: str, question: str) -> AgentChatResponse:
+    """Gọi pipeline RAG; để ngoại lệ truyền ra nếu xử lý thất bại.
+
+    generate_answer thực hiện theo thứ tự:
+    kiểm tra đầu vào -> lấy lịch sử -> viết lại truy vấn nếu cần
+    -> truy xuất hybrid -> rerank -> ghép ngữ cảnh -> sinh câu trả lời
+    -> lưu lịch sử.
+    """
+    return generate_answer(session_id=session_id, question=question)
+
+
+def display_answer(response: AgentChatResponse) -> None:
+    """Hiển thị câu trả lời cùng các nguồn đã truy xuất."""
+    print(f"\nBot: {response.response}\n")
+    print("--- Nguồn tham khảo ---")
+    for i, node in enumerate(response.source_nodes, 1):
+        page = node.metadata.get("page_number", "?")
+        file_name = node.metadata.get("source_file", "?")
+        score = f"{node.score:.4f}" if node.score is not None else "N/A"
+        print(f"[{i}] Trang {page} ({file_name}) | Điểm Rerank: {score}")
+    print("-" * 40 + "\n")
+
+
+def main() -> None:
+    # 1. Mở phiên hội thoại; các lượt hỏi dùng chung session_id.
     session_id = str(uuid.uuid4())
     print(f"=== CHATBOT QUY CHẾ HỌC VỤ (Session: {session_id[:8]}) ===")
     print("Gõ 'q' để thoát.\n")
 
     while True:
-        question = input("Sinh viên: ").strip()
-        if question.lower() == "q":
+        # 2. Nhận câu hỏi; kết thúc phiên nếu người dùng gõ 'q'.
+        question = read_question()
+        if question is None:
             break
-        if not question:
-            continue
 
-        # Gọi hàm xử lý từ llm_client.py
-        response = generate_answer(session_id=session_id, question=question)
+        # 3. Chạy pipeline RAG cho câu hỏi trong phiên hiện tại.
+        response = run_rag(session_id, question)
 
-        # In câu trả lời của AI
-        print(f"\nBot: {response.response}\n")
+        # 4. Hiển thị câu trả lời và nguồn tham khảo.
+        display_answer(response)
 
-        # In nguồn trích dẫn (trang mấy, điểm rerank bao nhiêu) để bạn kiểm tra độ chuẩn của RAG
-        print("--- Nguồn tham khảo ---")
-        for i, node in enumerate(response.source_nodes, 1):
-            page = node.metadata.get("page_number", "?")
-            file_name = node.metadata.get("source_file", "?")
-            score = f"{node.score:.4f}" if node.score is not None else "N/A"
-            print(f"[{i}] Trang {page} ({file_name}) | Điểm Rerank: {score}")
-        print("-" * 40 + "\n")
 
 if __name__ == "__main__":
     main()
