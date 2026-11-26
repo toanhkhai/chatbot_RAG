@@ -16,6 +16,7 @@ __pycache__/
 # Không đẩy dữ liệu gốc và cơ sở dữ liệu Vector lên Git (Rất nặng và bảo mật)
 /data/
 /vector_database/
+/logs/
 
 # Không đẩy kết quả đầu ra hoặc model tải về máy (như model Transformers)
 **/outputs/

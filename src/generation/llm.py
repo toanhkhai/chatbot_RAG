@@ -5,8 +5,8 @@ from cachetools import TTLCache
 from dotenv import load_dotenv
 from google.genai import types
 from llama_index.core.base.llms.generic_utils import messages_to_history_str
-from llama_index.core.chat_engine.types import AgentChatResponse
-from llama_index.core.llms import ChatMessage, MessageRole
+from llama_index.core.chat_engine.types import StreamingAgentChatResponse
+from llama_index.core.llms import ChatMessage, ChatResponseGen, MessageRole
 from llama_index.core.memory import ChatMemoryBuffer
 from llama_index.core.schema import MetadataMode
 from llama_index.llms.google_genai import GoogleGenAI
@@ -35,7 +35,7 @@ def get_gemini_client() -> GoogleGenAI:
     )
 
 
-def generate_answer(session_id: str, question: str) -> AgentChatResponse:
+def generate_answer(session_id: str, question: str) -> StreamingAgentChatResponse:
     """Xử lý một lượt hỏi đáp theo thứ tự các bước RAG bên dưới."""
     # 1. Kiểm tra đầu vào.
     user_question = question.strip()
@@ -79,12 +79,21 @@ def generate_answer(session_id: str, question: str) -> AgentChatResponse:
         *chat_history,
         user_message,
     ]
-    gemini_reply = gemini_client.chat(answer_messages)
+    gemini_stream = gemini_client.stream_chat(answer_messages)
 
-    # 7. Chỉ lưu lịch sử và gia hạn phiên sau khi trả lời thành công.
-    session_memory.put(user_message)
-    session_memory.put(gemini_reply.message)
-    session_memories[session_id] = session_memory
-    return AgentChatResponse(
-        response=gemini_reply.message.content or "", source_nodes=selected_chunks
+    def stream_answer() -> ChatResponseGen:
+        gemini_reply = None
+        for gemini_reply in gemini_stream:
+            yield gemini_reply
+
+        # 7. Chỉ lưu lịch sử và gia hạn phiên sau khi trả lời thành công.
+        if gemini_reply is not None:
+            session_memory.put(user_message)
+            session_memory.put(gemini_reply.message)
+            session_memories[session_id] = session_memory
+
+    return StreamingAgentChatResponse(
+        chat_stream=stream_answer(),
+        source_nodes=selected_chunks,
+        is_writing_to_memory=False,  # Lịch sử được lưu trong stream_answer.
     )

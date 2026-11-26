@@ -28,7 +28,7 @@ def chunk_documents() -> list[BaseNode]:
     pipeline = IngestionPipeline(
         transformations=[
             MarkdownNodeParser(),
-            SentenceSplitter(chunk_size=512, chunk_overlap=50)
+            SentenceSplitter(chunk_size=300, chunk_overlap=50)
         ]
     )
     nodes = pipeline.run(documents=documents)

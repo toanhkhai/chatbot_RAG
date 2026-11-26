@@ -1,21 +1,22 @@
 import json
 import logging
-import os
-
 import chromadb
+from pathlib import Path
 from dotenv import load_dotenv
 from llama_index.core import StorageContext, VectorStoreIndex
 from llama_index.core.schema import TextNode
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 from llama_index.vector_stores.chroma import ChromaVectorStore
 
+CHUNKS_PATH = Path("data/chunks/nodes.jsonl")
+VECTOR_STORE_PATH = Path("vector_database/chroma_db")
 logger = logging.getLogger(__name__)
 
 
 def load_nodes() -> list[TextNode]:
     """Đọc các TextNode đã lưu trong JSONL để nạp vào Chroma."""
     nodes = []
-    with open("data/chunks/nodes.jsonl", encoding="utf-8") as stream:
+    with open(CHUNKS_PATH, encoding="utf-8") as stream:
         for line in stream:
             if line.strip():
                 nodes.append(TextNode.from_dict(json.loads(line)))
@@ -33,7 +34,7 @@ def build_vector_store() -> VectorStoreIndex:
         device=0,
         embed_batch_size=2,
     )
-    db = chromadb.PersistentClient(path="vector_database/chroma_db")
+    db = chromadb.PersistentClient(path=VECTOR_STORE_PATH)
     collection = db.get_or_create_collection(
         name="chatbot_luan_van", metadata={"hnsw:space": "cosine"},
     )

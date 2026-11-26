@@ -4,7 +4,7 @@ import sys
 import uuid
 from pathlib import Path
 
-from llama_index.core.chat_engine.types import AgentChatResponse
+from llama_index.core.chat_engine.types import StreamingAgentChatResponse
 
 # Hỗ trợ cả `python src/main.py` và `python -m src.main`.
 SRC_DIR = str(Path(__file__).resolve().parent)
@@ -24,24 +24,27 @@ def read_question() -> str | None:
             return question
 
 
-def run_rag(session_id: str, question: str) -> AgentChatResponse:
+def run_rag(session_id: str, question: str) -> StreamingAgentChatResponse:
     """Gọi pipeline RAG; để ngoại lệ truyền ra nếu xử lý thất bại.
 
     generate_answer thực hiện theo thứ tự:
     kiểm tra đầu vào -> lấy lịch sử -> viết lại truy vấn nếu cần
     -> truy xuất hybrid -> rerank -> ghép ngữ cảnh -> sinh câu trả lời
-    -> lưu lịch sử.
+    -> lưu lịch sử sau khi đọc hết stream.
     """
     return generate_answer(session_id=session_id, question=question)
 
 
-def display_answer(response: AgentChatResponse) -> None:
+def display_answer(response: StreamingAgentChatResponse) -> None:
     """Hiển thị câu trả lời cùng các nguồn đã truy xuất."""
-    print(f"\nBot: {response.response}\n")
+    print("\nBot: ", end="", flush=True)
+    for delta in response.response_gen:
+        print(delta, end="", flush=True)
+    print("\n")
     print("--- Nguồn tham khảo ---")
     for i, node in enumerate(response.source_nodes, 1):
         page = node.metadata.get("page_number", "?")
-        file_name = node.metadata.get("source_file", "?")
+        file_name = node.metadata.get("file_name", "?")
         score = f"{node.score:.4f}" if node.score is not None else "N/A"
         print(f"[{i}] Trang {page} ({file_name}) | Điểm Rerank: {score}")
     print("-" * 40 + "\n")

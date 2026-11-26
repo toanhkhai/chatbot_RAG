@@ -2,13 +2,13 @@ import json
 from functools import lru_cache
 
 import chromadb
+from utils.filter_scope_bm25 import FilteredBM25Retriever
 from llama_index.core import VectorStoreIndex
 from llama_index.core.llms import MockLLM
 from llama_index.core.postprocessor import SentenceTransformerRerank
 from llama_index.core.retrievers import QueryFusionRetriever
 from llama_index.core.schema import TextNode
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
-from llama_index.retrievers.bm25 import BM25Retriever
 from llama_index.vector_stores.chroma import ChromaVectorStore
 
 
@@ -36,7 +36,10 @@ def get_retrieval_components():
         for line in file:
             if line.strip():
                 nodes.append(TextNode.from_dict(json.loads(line)))
-    bm25_retriever = BM25Retriever.from_defaults(nodes=nodes, similarity_top_k=10)
+    bm25_retriever = FilteredBM25Retriever.from_defaults(
+        nodes=nodes,
+        similarity_top_k=10,
+    )
 
     #Gộp hai nhánh bằng Reciprocal Rank Fusion (RRF), lấy 10 nodes.
     hybrid_retriever = QueryFusionRetriever(
