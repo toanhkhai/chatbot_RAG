@@ -26,7 +26,8 @@ def get_gemini_client() -> GoogleGenAI:
     return GoogleGenAI(
         model="gemini-2.5-flash",
         api_key=api_key,
-        temperature=0.1,
+        temperature=0.5,
+        max_tokens=10000,
         max_retries=0,
         http_options=types.HttpOptions(
             timeout=60000,
