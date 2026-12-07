@@ -1,15 +1,23 @@
+"""Truy xuất Hybrid (ChromaDB Vector + BM25 + RRF) và Rerank trên GPU."""
+
 import json
 from functools import lru_cache
+from pathlib import Path
 
 import chromadb
-from utils.filter_scope_bm25 import FilteredBM25Retriever
 from llama_index.core import VectorStoreIndex
 from llama_index.core.llms import MockLLM
 from llama_index.core.postprocessor import SentenceTransformerRerank
 from llama_index.core.retrievers import QueryFusionRetriever
-from llama_index.core.schema import TextNode
+from llama_index.core.retrievers.fusion_retriever import FUSION_MODES
+from llama_index.core.schema import BaseNode, TextNode
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 from llama_index.vector_stores.chroma import ChromaVectorStore
+from src.utils.filter_scope_bm25 import FilteredBM25Retriever
+
+CHROMA_DB_PATH = "vector_database/chroma_db"
+COLLECTION_NAME = "nutrition_v1"
+CHUNKS_PATH = Path("data/chunks/nodes.jsonl")
 
 
 @lru_cache(maxsize=1)
@@ -20,9 +28,9 @@ def get_retrieval_components():
         embed_batch_size=2,
     )
 
-    #Vector search đọc dữ liệu từ ChromaDB.
-    db = chromadb.PersistentClient(path="vector_database/chroma_db")
-    collection = db.get_collection("chatbot_luan_van")
+    # 1. Vector search đọc dữ liệu từ ChromaDB.
+    db = chromadb.PersistentClient(path=CHROMA_DB_PATH)
+    collection = db.get_collection(COLLECTION_NAME)
     vector_store = ChromaVectorStore(chroma_collection=collection)
     index = VectorStoreIndex.from_vector_store(
         vector_store=vector_store,
@@ -30,9 +38,9 @@ def get_retrieval_components():
     )
     vector_retriever = index.as_retriever(similarity_top_k=10)
 
-    #BM25 search đọc các TextNode từ nodes.jsonl.
-    nodes = []
-    with open("data/chunks/nodes.jsonl", encoding="utf-8") as file:
+    # 2. BM25 search đọc các TextNode từ nodes.jsonl.
+    nodes: list[BaseNode] = []
+    with CHUNKS_PATH.open("r", encoding="utf-8") as file:
         for line in file:
             if line.strip():
                 nodes.append(TextNode.from_dict(json.loads(line)))
@@ -41,20 +49,20 @@ def get_retrieval_components():
         similarity_top_k=10,
     )
 
-    #Gộp hai nhánh bằng Reciprocal Rank Fusion (RRF), lấy 10 nodes.
+    # 3. Gộp hai nhánh bằng Reciprocal Rank Fusion (RRF), lấy top 10 chunks.
     hybrid_retriever = QueryFusionRetriever(
         retrievers=[vector_retriever, bm25_retriever],
         similarity_top_k=10,
         num_queries=1,
-        mode="reciprocal_rerank",
+        mode=FUSION_MODES.RECIPROCAL_RANK,
         use_async=False,
         llm=MockLLM(),
     )
 
-    # 5. Reranker chọn 3 nodes từ kết quả hybrid search.
+    # 4. Reranker trên GPU chọn top 5 chunks liên quan nhất.
     reranker = SentenceTransformerRerank(
         model="AITeamVN/Vietnamese_Reranker",
-        top_n=3,
+        top_n=5,
         device="cuda:0",
         trust_remote_code=False,
     )

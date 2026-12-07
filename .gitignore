@@ -50,3 +50,11 @@ desktop.ini
 ### --- Môi trường & Bảo mật --- ###
 # File chứa key bí mật (không bao giờ được đẩy lên GitHub)
 .env
+.env.*
+
+# Local caches and scratch work
+.pytest_cache/
+.ruff_cache/
+coverage.xml
+.coverage
+/tmp/

@@ -1,0 +1,20 @@
+# API
+fastapi==0.165.0
+uvicorn==0.54.0
+pydantic==2.14.1
+python-dotenv==1.2.4
+
+# RAG
+cachetools==8.0.0
+google-genai==2.34.0
+llama-index-core==0.14.25
+llama-index-llms-google-genai==0.11.3
+llama-index-embeddings-huggingface==0.8.0
+llama-index-vector-stores-chroma==0.6.0
+llama-index-retrievers-bm25==0.8.0
+chromadb==1.5.9
+sentence-transformers==6.2.0
+llama-cloud==2.19.0
+numpy==1.26.4
+# Nếu dùng CUDA, cài PyTorch phù hợp với máy trước khi cài file này.
+torch==2.6.0

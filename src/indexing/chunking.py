@@ -6,7 +6,7 @@ from llama_index.core.ingestion import IngestionPipeline
 from llama_index.core.node_parser import MarkdownNodeParser, SentenceSplitter
 from llama_index.core.schema import BaseNode, Document
 
-PARSED_PATH = Path("data/parsed/ketqua.jsonl")
+PARSED_PATH = Path("data/parsed/documents.jsonl")
 CHUNKS_PATH = Path("data/chunks/nodes.jsonl")
 logger = logging.getLogger(__name__)
 
@@ -22,17 +22,37 @@ def _load_documents() -> list[Document]:
     return documents
 
 
-def chunk_documents() -> list[BaseNode]:
-    """Đọc tài liệu → chia chunks → lưu JSONL."""
-    documents = _load_documents()
+def _run_pipeline(documents: list[Document], chunk_size: int, chunk_overlap: int) -> list[BaseNode]:
+    if not documents:
+        return []
     pipeline = IngestionPipeline(
         transformations=[
-            SentenceSplitter(chunk_size=1024, chunk_overlap=128)
+            MarkdownNodeParser(),
+            SentenceSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap),
         ]
     )
-    nodes = pipeline.run(documents=documents)
+    return list(pipeline.run(documents=documents))
+
+
+def chunk_documents() -> list[BaseNode]:
+    """Đọc tài liệu -> chia chunks (y khoa: 512, bảng thực phẩm: 1024) -> lưu JSONL."""
+    documents = _load_documents()
+
+    # Tách riêng tài liệu y khoa và bảng thực phẩm để áp dụng chunk_size phù hợp.
+    clinical_docs: list[Document] = []
+    food_docs: list[Document] = []
+    for doc in documents:
+        if doc.metadata.get("doc_type") == "food":
+            food_docs.append(doc)
+        else:
+            clinical_docs.append(doc)
+    # Y khoa chia nhỏ (512) để bám sát từng khuyến cáo; bảng thực phẩm giữ 1024 để không cắt ngang bảng.
+    clinical_nodes = _run_pipeline(clinical_docs, chunk_size=512, chunk_overlap=64)
+    food_nodes = _run_pipeline(food_docs, chunk_size=1024, chunk_overlap=128)
+    nodes = clinical_nodes + food_nodes
     if not nodes:
         raise ValueError("Pipeline không tạo được chunk nào.")
+
     save_nodes(nodes)
     logger.info("Đã chia %s trang thành %s chunks tại %s", len(documents), len(nodes), CHUNKS_PATH)
     return nodes
