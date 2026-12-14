@@ -1,165 +1,136 @@
-"""Luồng xử lý RAG cốt lõi theo mô hình Async Event Loop:
-- Tác vụ chờ mạng (gọi Gemini) chạy bất đồng bộ bằng `await` trên Event Loop, không tốn thread.
-- Tác vụ tính toán nặng trên máy (Embed CPU + Rerank GPU 4 GB) đẩy sang worker thread
-  bằng `anyio.to_thread.run_sync` để KHÔNG chặn Event Loop chính.
-"""
-
+"""Luồng xử lý RAG: viết lại câu hỏi -> tìm kiếm & rerank -> sinh câu trả lời -> lưu lịch sử."""
+import asyncio
 import logging
 import os
-import threading
 from collections.abc import AsyncIterator
-from contextlib import aclosing
 from functools import lru_cache
-
-import anyio
 from cachetools import TTLCache
 from dotenv import load_dotenv
-from google.genai import types
+from fastapi.concurrency import run_in_threadpool
 from llama_index.core.base.llms.generic_utils import messages_to_history_str
 from llama_index.core.llms import ChatMessage, ChatResponse, MessageRole
 from llama_index.core.memory import ChatMemoryBuffer
 from llama_index.core.schema import MetadataMode, NodeWithScore
-from llama_index.llms.google_genai import GoogleGenAI
-
+from llama_index.llms.openai import OpenAI
 from src.generation.prompt import CONDENSE_PROMPT, CONTEXT_PROMPT, SYSTEM_PROMPT
 from src.retrieval.retrieval import get_retrieval_components
 
 logger = logging.getLogger(__name__)
 
-# Bộ nhớ lịch sử theo từng phiên chat, tự hết hạn sau 30 phút (1800 giây) không hoạt động.
+# Lưu lịch sử riêng cho từng phiên chat (tối đa 500 phiên, tự xóa sau 30 phút = 1800 giây).
 session_memories = TTLCache(maxsize=500, ttl=1800)
 
-# Bảo vệ tài nguyên máy khi nhiều người hỏi cùng lúc trên nhiều worker thread:
-# - _init_lock: đảm bảo model Embedding/Reranker chỉ khởi tạo đúng 1 lần.
-# - _retrieve_semaphore: giới hạn tối đa 2 luồng chạy Embed/BM25 trên CPU cùng lúc (tránh CPU 100%).
-# - _rerank_lock: chỉ cho phép 1 luồng dùng GPU 4 GB tại 1 thời điểm (tránh lỗi CUDA Out of Memory).
-_init_lock = threading.Lock()
-_retrieve_semaphore = threading.Semaphore(2)
-_rerank_lock = threading.Lock()
+# Khóa async của Python: chỉ cho phép 1 yêu cầu chạy tìm kiếm/rerank trên GPU 4 GB tại một thời điểm.
+gpu_lock = asyncio.Lock()
 
-
+# Khởi tạo kết nối OpenAI (chỉ tạo 1 lần nhờ @lru_cache)
 @lru_cache(maxsize=1)
-def get_gemini_client() -> GoogleGenAI:
-    """Khởi tạo Gemini client một lần (temperature=0.15 để đảm bảo độ chính xác y khoa)."""
+def get_llm_client() -> OpenAI:
+    """Tạo client OpenAI bằng lớp OpenAI có sẵn của LlamaIndex."""
     load_dotenv()
-    api_key = os.getenv("GEMINI_API_KEY")
-    return GoogleGenAI(
-        model="gemini-2.5-flash",
+    api_key = os.getenv("OPENAI_API_KEY")
+    return OpenAI(
+        model="gpt-6-luna",
         api_key=api_key,
-        temperature=0.15,
+        temperature=0.5,
         max_tokens=4096,
-        max_retries=0,
-        http_options=types.HttpOptions(
-            timeout=60000,
-            retry_options=types.HttpRetryOptions(attempts=2, max_delay=4),
-        ),
+        timeout=60.0,
+        max_retries=2,
     )
 
 
-def _build_rewrite_prompt(chat_history: list[ChatMessage], question: str) -> str:
-    """Tạo prompt viết lại câu hỏi (luôn chạy kể cả lượt 1 để ánh xạ ngôn ngữ bình dân -> từ khóa chuẩn)."""
-    if chat_history:
-        history_str = messages_to_history_str(chat_history)
+# Viết lại câu hỏi (Query Rewriting) trước khi tìm kiếm
+async def rewrite_question(llm_client: OpenAI,chat_history: list[ChatMessage],question: str) -> str:
+    if len(chat_history) > 0:
+        history_text = messages_to_history_str(chat_history)
     else:
-        history_str = "Chưa có lịch sử trò chuyện."
-    return CONDENSE_PROMPT.format(chat_history=history_str, question=question)
+        history_text = "Chưa có lịch sử trò chuyện."
 
+    rewrite_prompt = CONDENSE_PROMPT.format(
+        chat_history=history_text,
+        question=question,
+    )
 
-def rewrite_query_sync(
-    gemini_client: GoogleGenAI, chat_history: list[ChatMessage], question: str
-) -> str:
-    """Bản đồng bộ viết lại câu hỏi (dùng cho script đánh giá eval_retrieval.py)."""
-    rewrite_prompt = _build_rewrite_prompt(chat_history, question)
     try:
-        rewritten = str(gemini_client.complete(rewrite_prompt)).strip()
-        if rewritten:
-            return rewritten
+        response = await llm_client.acomplete(rewrite_prompt)
+        rewritten_text = str(response).strip()
+        if rewritten_text != "":
+            return rewritten_text
         return question
     except Exception:
-        logger.warning("Không viết lại được truy vấn, dùng nguyên câu hỏi gốc.", exc_info=True)
+        logger.warning("Không viết lại được câu hỏi, dùng lại câu hỏi gốc.", exc_info=True)
         return question
 
 
-async def rewrite_query_async(
-    gemini_client: GoogleGenAI, chat_history: list[ChatMessage], question: str
-) -> str:
-    """Bản bất đồng bộ viết lại câu hỏi: dùng `await acomplete` để chờ mạng Gemini ngay trên Event Loop."""
-    rewrite_prompt = _build_rewrite_prompt(chat_history, question)
-    try:
-        rewritten = str(await gemini_client.acomplete(rewrite_prompt)).strip()
-        if rewritten:
-            return rewritten
-        return question
-    except Exception:
-        logger.warning("Không viết lại được truy vấn, dùng nguyên câu hỏi gốc.", exc_info=True)
-        return question
+# Truy xuất tài liệu (Hybrid Search + Rerank trên GPU)
+def search_and_rerank(search_query: str) -> list[NodeWithScore]:
+    """Tìm top 10 đoạn tài liệu bằng Hybrid Search, sau đó dùng Reranker chọn ra top 5 đoạn tốt nhất."""
+    hybrid_retriever, reranker = get_retrieval_components()
+
+    # Bước 4.1: Tìm kiếm kết hợp Vector (ChromaDB) + BM25 (nodes.jsonl) -> lấy top 10 đoạn.
+    retrieved_chunks = hybrid_retriever.retrieve(search_query)
+
+    # Bước 4.2: Chấm điểm lại trên GPU bằng Vietnamese_Reranker -> chọn top 5 đoạn.
+    selected_chunks = reranker.postprocess_nodes(
+        retrieved_chunks,
+        query_str=search_query,
+    )
+    return selected_chunks
 
 
-def _retrieve_and_rerank(search_query: str) -> list[NodeWithScore]:
-    """Chạy Hybrid Retrieval (CPU) và Rerank (GPU) bên trong worker thread để không chặn Event Loop."""
-    with _init_lock:
-        hybrid_retriever, reranker = get_retrieval_components()
-
-    # Tối đa 2 luồng tìm kiếm CPU cùng lúc để máy không bị quá tải CPU.
-    with _retrieve_semaphore:
-        retrieved_chunks = hybrid_retriever.retrieve(search_query)
-
-    # Từng luồng vào GPU 4 GB một để không tràn VRAM.
-    with _rerank_lock:
-        return reranker.postprocess_nodes(retrieved_chunks, query_str=search_query)
-
-
-async def generate_answer(
-    session_id: str, question: str
-) -> tuple[AsyncIterator[str], list[NodeWithScore]]:
-    """Xử lý 1 lượt hỏi đáp RAG bất đồng bộ; trả về (luồng từng chữ, danh sách nguồn tham khảo)."""
-    # 1. Kiểm tra đầu vào.
+# Hàm chính xử lý 1 lượt hỏi đáp RAG.
+async def generate_answer(session_id: str,question: str) -> tuple[AsyncIterator[str], list[NodeWithScore]]:
+    # --- Bước 1: Kiểm tra đầu vào hợp lệ ---
     user_question = question.strip()
-    if not session_id or len(session_id) > 128:
-        raise ValueError("Session ID phải có nội dung và không quá 128 ký tự.")
-    if not user_question or len(user_question) > 4000:
-        raise ValueError("Câu hỏi phải có nội dung và không quá 4000 ký tự.")
+    if session_id == "" or len(session_id) > 128:
+        raise ValueError("Session ID không được rỗng và không quá 128 ký tự.")
+    if user_question == "" or len(user_question) > 4000:
+        raise ValueError("Câu hỏi không được rỗng và không quá 4000 ký tự.")
 
-    # 2. Lấy lịch sử phiên và Gemini client đã cache.
+    # --- Bước 2: Lấy lịch sử chat của phiên (nếu là phiên mới thì tạo bộ nhớ mới) ---
     session_memory = session_memories.get(session_id)
     if session_memory is None:
         session_memory = ChatMemoryBuffer.from_defaults(token_limit=3000)
+
     chat_history = session_memory.get(input=user_question)
-    gemini_client = get_gemini_client()
+    llm_client = get_llm_client()
 
-    # 3. Viết lại truy vấn bằng `await` trên Event Loop (không tốn thread lúc chờ mạng Gemini).
-    search_query = await rewrite_query_async(gemini_client, chat_history, user_question)
+    # --- Bước 3: Viết lại câu hỏi bằng LLM để tối ưu cho bước tìm kiếm ---
+    search_query = await rewrite_question(llm_client, chat_history, user_question)
 
-    # 4. Đẩy tác vụ nặng CPU/GPU (Vector + BM25 + Rerank) sang worker thread -> Event Loop luôn rảnh.
-    selected_chunks = await anyio.to_thread.run_sync(_retrieve_and_rerank, search_query)
+    # --- Bước 4: Đẩy việc tìm kiếm & rerank sang threadpool của FastAPI (không làm đơ server) ---
+    async with gpu_lock:
+        selected_chunks = await run_in_threadpool(search_and_rerank, search_query)
 
-    # 5. Ghép ngữ cảnh từ top 5 chunks và mở luồng trả lời bất đồng bộ từ Gemini.
+    # --- Bước 5: Ghép 5 đoạn tài liệu thành ngữ cảnh + lắp danh sách tin nhắn gửi OpenAI ---
     context_parts: list[str] = []
     for chunk in selected_chunks:
-        context_parts.append(chunk.node.get_content(metadata_mode=MetadataMode.LLM))
+        chunk_text = chunk.node.get_content(metadata_mode=MetadataMode.LLM)
+        context_parts.append(chunk_text)
     context_text = "\n\n---\n\n".join(context_parts)
 
-    context_prompt = CONTEXT_PROMPT.format(context_str=context_text)
+    system_content = SYSTEM_PROMPT + "\n\n" + CONTEXT_PROMPT.format(context_str=context_text)
+    system_message = ChatMessage(role=MessageRole.SYSTEM, content=system_content)
     user_message = ChatMessage(role=MessageRole.USER, content=user_question)
-    answer_messages = [
-        ChatMessage(role=MessageRole.SYSTEM, content=f"{SYSTEM_PROMPT}\n\n{context_prompt}"),
-        *chat_history,
-        user_message,
-    ]
-    gemini_stream = await gemini_client.astream_chat(answer_messages)
 
+    messages: list[ChatMessage] = []
+    messages.append(system_message)
+    messages.extend(chat_history)
+    messages.append(user_message)
+
+    # Mở luồng trả lời bất đồng bộ (streaming) từ OpenAI.
+    llm_stream = await llm_client.astream_chat(messages)
+
+    # --- Bước 6: Đọc từng mảnh chữ trả về cho Web UI và lưu lịch sử khi trả lời xong ---
     async def stream_tokens() -> AsyncIterator[str]:
-        """Đọc từng mảnh văn bản từ Gemini trên Event Loop; tự đóng stream nếu client ngắt kết nối."""
         last_reply: ChatResponse | None = None
-        # `aclosing` đảm bảo đóng kết nối Gemini sạch sẽ ngay cả khi người dùng tắt tab giữa chừng.
-        async with aclosing(gemini_stream):
-            async for reply in gemini_stream:
-                last_reply = reply
-                token = reply.delta or ""
-                if token:
-                    yield token
 
-        # 6. Chỉ lưu lịch sử và gia hạn phiên sau khi trả lời hoàn tất thành công.
+        async for reply in llm_stream:
+            last_reply = reply
+            if reply.delta is not None and reply.delta != "":
+                yield reply.delta
+
+        # Chỉ lưu lịch sử hội thoại sau khi model trả lời hoàn tất.
         if last_reply is not None:
             session_memory.put(user_message)
             session_memory.put(last_reply.message)

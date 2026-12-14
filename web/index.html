@@ -6,8 +6,8 @@
     <meta name="description" content="Trợ lý tư vấn dinh dưỡng và tra cứu thành phần thực phẩm Việt Nam dành cho người bệnh chạy thận nhân tạo chu kỳ." />
     <meta name="theme-color" content="#183b43" />
     <title>Dinh dưỡng Chạy thận · Trợ lý hỏi đáp</title>
-    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="icon" href="./favicon.svg?v=2" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css?v=2" />
     <script src="./app.js" type="module"></script>
   </head>
   <body>
@@ -15,30 +15,22 @@
     <div class="app-shell">
       <main class="main-panel">
         <header class="toolbar">
-          <div><p class="eyebrow">CHẠY THẬN NHÂN TẠO CHU KỲ</p><h1>Trợ lý dinh dưỡng lọc máu</h1></div>
           <button id="new-chat" class="new-chat" type="button"><span aria-hidden="true">+</span> Cuộc trò chuyện mới</button>
         </header>
 
         <div id="conversation" class="conversation">
           <section id="welcome" class="welcome" aria-labelledby="welcome-title">
-            <div class="welcome-mark" aria-hidden="true">
-              <svg viewBox="0 0 40 40" fill="none"><path d="M20 7c-6.5 0-11 4.8-11 11.2 0 7.2 6.8 12.6 11 15.3 4.2-2.7 11-8.1 11-15.3C31 11.8 26.5 7 20 7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 14v8m-4-4h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-            </div>
-            <p class="eyebrow">HỖ TRỢ NGƯỜI BỆNH & NGƯỜI NHÀ</p>
-            <h2 id="welcome-title">Bạn đang băn khoăn<br /><span>vấn đề dinh dưỡng nào?</span></h2>
+            <h1 id="welcome-title">Trợ lý ảo về dinh dưỡng <br /><span>cho bệnh nhân chạy thận nhân tạo</span></h1>
             <p class="welcome-description">Hỏi bằng ngôn ngữ đời thường. Trợ lý sẽ tra cứu hướng dẫn y khoa<br class="desktop-break" /> và Bảng thành phần thực phẩm Việt Nam, kèm nguồn trích dẫn.</p>
 
             <div class="suggestions" aria-label="Câu hỏi gợi ý">
               <button type="button" data-question="Người đang chạy thận nhân tạo mỗi ngày cần ăn bao nhiêu đạm và năng lượng?">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6M5 8h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <strong>Nhu cầu đạm & năng lượng</strong><span>Mỗi ngày cần ăn bao nhiêu là đủ?</span>
               </button>
               <button type="button" data-question="Thịt heo nạc và đậu hũ có nhiều Phospho và Kali không? Nên chế biến thế nào cho an toàn?">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M9 12h6m-3-3v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
                 <strong>Tra cứu thực phẩm Việt</strong><span>Hàm lượng Đạm, Phospho, Kali & cách luộc</span>
               </button>
               <button type="button" data-question="Người chạy thận bị sụt cân, ăn kém thì nên chọn sữa bổ sung loại nào và uống vào lúc nào?">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 4h8l1 4v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l1-4Zm0 6h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <strong>Sữa bổ sung & Suy dinh dưỡng</strong><span>Chọn sữa chuẩn hay sữa thận? Uống lúc nào?</span>
               </button>
             </div>
@@ -70,7 +62,7 @@
     <template id="assistant-template">
       <article class="message message-assistant" data-state="waiting" aria-busy="true">
         <div class="message-heading">
-          <img class="assistant-avatar" src="./favicon.svg" width="30" height="30" alt="" />
+          <img class="assistant-avatar" src="./favicon.svg?v=2" width="30" height="30" alt="" />
           <h2 class="message-author">Trợ lý dinh dưỡng</h2>
           <span class="message-state">Đang tra cứu</span>
         </div>

@@ -35,7 +35,7 @@ def _run_pipeline(documents: list[Document], chunk_size: int, chunk_overlap: int
 
 
 def chunk_documents() -> list[BaseNode]:
-    """Đọc tài liệu -> chia chunks (y khoa: 512, bảng thực phẩm: 1024) -> lưu JSONL."""
+    """Đọc tài liệu -> chia chunks (y khoa: 512, bảng thực phẩm: 2048) -> lưu JSONL."""
     documents = _load_documents()
 
     # Tách riêng tài liệu y khoa và bảng thực phẩm để áp dụng chunk_size phù hợp.
@@ -46,9 +46,9 @@ def chunk_documents() -> list[BaseNode]:
             food_docs.append(doc)
         else:
             clinical_docs.append(doc)
-    # Y khoa chia nhỏ (512) để bám sát từng khuyến cáo; bảng thực phẩm giữ 1024 để không cắt ngang bảng.
+    # Y khoa chia nhỏ (512) để bám sát từng khuyến cáo; bảng thực phẩm giữ 2048 để gom trọn 1 trang (cả 2 bảng) vào 1 chunk.
     clinical_nodes = _run_pipeline(clinical_docs, chunk_size=512, chunk_overlap=64)
-    food_nodes = _run_pipeline(food_docs, chunk_size=1024, chunk_overlap=128)
+    food_nodes = _run_pipeline(food_docs, chunk_size=2048, chunk_overlap=128)
     nodes = clinical_nodes + food_nodes
     if not nodes:
         raise ValueError("Pipeline không tạo được chunk nào.")
@@ -66,5 +66,8 @@ def save_nodes(nodes: list[BaseNode]) -> None:
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+    )
     chunk_documents()

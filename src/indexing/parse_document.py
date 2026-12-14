@@ -1,19 +1,11 @@
 import json
 import logging
 import os
-import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
 from llama_cloud import LlamaCloud
 from llama_index.core.schema import Document
-
-# Hỗ trợ cả chạy trực tiếp `python src/indexing/parse_document.py` và chạy dạng module.
-PROJECT_ROOT = str(Path(__file__).resolve().parents[2])
-if PROJECT_ROOT not in sys.path:
-    sys.path.insert(0, PROJECT_ROOT)
-
-from src.utils.logging_config import configure_file_logging
 
 RAW_DIR = Path("data/raw")
 PARSED_PATH = Path("data/parsed/documents.jsonl")
@@ -59,14 +51,25 @@ def parse_document() -> list[Document]:
 
             # 2. Chuyển mỗi trang parsed thành một Document -> list Document.
             for page in result.markdown.pages:
+                # Nếu trang parse không thành công (khác True) thì bỏ qua, nhảy sang trang tiếp theo
                 if page.success is not True:
                     continue
+
+                # Lấy nội dung markdown và xóa khoảng trắng / xuống dòng thừa ở đầu và cuối
                 text = page.markdown.strip()
-                if not text:
+
+                if text == "":
                     continue
-                if is_food and "STT:" not in text:
-                    continue
-                doc_type = "food" if is_food else "clinical"
+
+                if is_food == True:
+                    if "STT:" not in text: #Kiểm tra trang nào k có STT là trang rác, bỏ
+                        continue
+
+                if is_food == True:
+                    doc_type = "food"
+                else:
+                    doc_type = "clinical"
+
                 document = Document(
                     text=text,
                     metadata={
@@ -80,10 +83,9 @@ def parse_document() -> list[Document]:
 
     # 3. Lưu thành JSONL, mỗi dòng là một Document.
     if not documents:
-        configure_file_logging(logger)
-        message = "Không có Document để lưu; giữ nguyên file JSONL cũ."
-        logger.error("%s Thư mục PDF: %s; JSONL: %s", message, RAW_DIR, PARSED_PATH)
-        raise ValueError(message)
+        raise ValueError(
+            f"Không có Document để lưu (RAW_DIR={RAW_DIR}); giữ nguyên {PARSED_PATH}."
+        )
 
     PARSED_PATH.parent.mkdir(parents=True, exist_ok=True)
     with PARSED_PATH.open("w", encoding="utf-8") as file:
@@ -95,5 +97,8 @@ def parse_document() -> list[Document]:
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+    )
     parse_document()

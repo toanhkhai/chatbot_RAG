@@ -1,0 +1,302 @@
+[
+  {
+    "id": "CLIN-01",
+    "group": "lâm_sàng",
+    "question": "Xét nghiệm Albumin máu dưới 3.8 có chắc chắn là bị suy dinh dưỡng không?",
+    "reference": "Không chắc chắn. Albumin máu dưới 3.8 g/dL là một dấu hiệu gợi ý suy dinh dưỡng (PEW) nhưng không được dùng riêng lẻ để chẩn đoán. Albumin máu còn có thể giảm do các yếu tố không liên quan dinh dưỡng như viêm, stress cấp hoặc mạn tính, dư nước (thừa dịch), mất đạm qua nước tiểu và toan máu."
+  },
+  {
+    "id": "CLIN-02",
+    "group": "lâm_sàng",
+    "question": "Người đang chạy thận nhân tạo mỗi ngày cần ăn bao nhiêu đạm và năng lượng?",
+    "reference": "Người chạy thận nhân tạo chu kỳ có chuyển hóa ổn định nên ăn 1.0–1.2 g đạm cho mỗi kg cân nặng mỗi ngày và năng lượng 25–35 kcal cho mỗi kg cân nặng mỗi ngày, điều chỉnh theo tuổi, giới, mức hoạt động thể lực, thành phần cơ thể và bệnh lý kèm theo."
+  },
+  {
+    "id": "CLIN-03",
+    "group": "lâm_sàng",
+    "question": "Chỉ số nPCR tăng cao đột ngột ở người chạy thận có phải là do ăn nhiều đạm không?",
+    "reference": "Không hẳn. nPCR chỉ phản ánh đúng lượng đạm ăn vào khi người bệnh ở trạng thái cân bằng đạm (cân bằng nitơ). Khi cơ thể dị hóa, tức là tự phân hủy đạm của chính mình, nPCR có thể cao hơn lượng đạm thực sự ăn vào. Vì vậy nPCR không nên được diễn giải riêng lẻ."
+  },
+  {
+    "id": "CLIN-04",
+    "group": "lâm_sàng",
+    "question": "Người chạy thận ăn kém muốn uống thêm sữa bổ sung thì nên chọn loại nào và uống vào lúc nào?",
+    "reference": "Khi tư vấn ăn uống chưa giúp ăn đủ đạm và năng lượng, nên thử dùng sữa bổ sung dinh dưỡng đường uống (ONS) trong ít nhất 3 tháng. Về chọn loại: nếu không có tiền sử tăng Kali máu hoặc quá tải dịch có thể dùng sữa bổ sung thông thường (như Ensure, Boost); nếu có tiền sử tăng Kali máu hoặc quá tải dịch nên chọn sữa chuyên biệt cho bệnh thận giàu năng lượng và ít Kali, Phospho (như Novasource Renal, Nepro). Về thời điểm: nên uống 2–3 lần mỗi ngày, tốt nhất khoảng 1 giờ sau bữa ăn, và không dùng thay thế bữa ăn chính."
+  },
+  {
+    "id": "CLIN-05",
+    "group": "lâm_sàng",
+    "question": "Làm sao để ăn đủ đạm mà vẫn kiểm soát được Phospho? Phụ gia thực phẩm có ảnh hưởng gì không?",
+    "reference": "Không được cắt giảm đạm khi hạn chế Phospho. Cần xem xét nguồn Phospho: Phospho hữu cơ từ thực vật hấp thu ít nhất (20–50%), từ động vật hấp thu trung bình (40–60%), còn phụ gia Phospho vô cơ trong thực phẩm chế biến sẵn hấp thu gần 100%, vì vậy nên tránh thực phẩm chứa phụ gia này bằng cách đọc nhãn thực phẩm."
+  },
+  {
+    "id": "CLIN-06",
+    "group": "lâm_sàng",
+    "question": "Người chạy thận có cần kiêng hoàn toàn rau củ để tránh tăng Kali máu không?",
+    "reference": "Không cần kiêng hoàn toàn. Lượng Kali ăn vào nên được điều chỉnh theo nhu cầu từng người để giữ Kali máu trong giới hạn bình thường. Khi Kali máu cao cần tìm cả nguyên nhân ngoài ăn uống như thuốc, táo bón, kiểm soát đường huyết. Nên chọn rau quả ít Kali để vẫn có chất xơ và vi chất, và luộc rau giúp giảm lượng Kali."
+  },
+  {
+    "id": "CLIN-07",
+    "group": "lâm_sàng",
+    "question": "Một ngày người chạy thận được ăn tối đa bao nhiêu muối Natri để đỡ khát và kiểm soát huyết áp?",
+    "reference": "Người chạy thận nhân tạo nên giới hạn lượng Natri ăn vào dưới 2.3 g mỗi ngày (dưới 100 mmol/ngày) để giảm huyết áp và kiểm soát lượng dịch trong cơ thể."
+  },
+  {
+    "id": "CLIN-08",
+    "group": "lâm_sàng",
+    "question": "Người chạy thận có nên tự mua Vitamin C liều cao và Vitamin E về uống bồi bổ không?",
+    "reference": "Không nên tự ý dùng. Vitamin C chỉ cần đạt tối thiểu 90 mg/ngày với nam và 75 mg/ngày với nữ; liều cao như 500 mg/ngày làm tăng oxalate trong máu và nguy cơ sỏi oxalate canxi. Không nên bổ sung thường quy Vitamin A hoặc Vitamin E vì nguy cơ ngộ độc vitamin."
+  },
+  {
+    "id": "CLIN-09",
+    "group": "lâm_sàng",
+    "question": "Có cách nấu nướng nào giúp giảm lượng Phospho trong thịt cá cho người chạy thận không?",
+    "reference": "Các phương pháp nấu ướt như luộc và đổ bỏ nước luộc (đặc biệt khi thái nhỏ thịt trước khi luộc hoặc nấu bằng nồi áp suất) giúp loại bỏ khoảng 50% lượng Phospho và cũng giúp giảm Kali trong thực phẩm."
+  },
+  {
+    "id": "CLIN-10",
+    "group": "lâm_sàng",
+    "question": "Chỉ số BMI dưới 23 ở người chạy thận Việt Nam có luôn là bị suy dinh dưỡng không?",
+    "reference": "Không hẳn. BMI dưới 23 kg/m2 là một dấu hiệu gợi ý suy dinh dưỡng (PEW) ở người lọc máu, nhưng độ chính xác của ngưỡng này chịu ảnh hưởng bởi chủng tộc và sắc tộc. Đặc biệt, mức BMI này có thể không phản ánh tình trạng bệnh lý ở người gốc Đông Á."
+  },
+  {
+    "id": "CLIN-11",
+    "group": "lâm_sàng",
+    "question": "Nồng độ Bicarbonate máu ở người chạy thận nhân tạo nên giữ ở mức bao nhiêu?",
+    "reference": "Ở người trưởng thành bệnh thận mạn giai đoạn 3–5D (bao gồm chạy thận nhân tạo), nên duy trì nồng độ Bicarbonate máu ở mức 24–26 mmol/L. Mức quá thấp (từ 17 mmol/L trở xuống) hoặc quá cao trước lọc máu (trên 27 mmol/L) đều liên quan đến nguy cơ tử vong cao hơn."
+  },
+  {
+    "id": "CLIN-12",
+    "group": "lâm_sàng",
+    "question": "Người chạy thận bị thiếu Vitamin D thì thường được bổ sung dạng nào?",
+    "reference": "Ở người trưởng thành bệnh thận mạn (bao gồm người chạy thận nhân tạo) bị thiếu hoặc không đủ 25-hydroxyvitamin D (25(OH)D), khuyến cáo bổ sung Vitamin D dưới dạng cholecalciferol (Vitamin D3) hoặc ergocalciferol (Vitamin D2)."
+  },
+  {
+    "id": "CLIN-13",
+    "group": "lâm_sàng",
+    "question": "Bác sĩ thường dùng công cụ tổng hợp nào để đánh giá suy dinh dưỡng ở người chạy thận nhân tạo?",
+    "reference": "Hướng dẫn KDOQI khuyến cáo sử dụng thang đánh giá dinh dưỡng chủ quan 7 điểm (7-point SGA) như một công cụ hợp lệ và đáng tin cậy để đánh giá tình trạng dinh dưỡng ở người chạy thận nhân tạo, đồng thời có thể sử dụng thang điểm suy dinh dưỡng – viêm (MIS)."
+  },
+  {
+    "id": "CLIN-14",
+    "group": "lâm_sàng",
+    "question": "Sụt cân bao nhiêu phần trăm thì được coi là dấu hiệu cảnh báo suy dinh dưỡng (PEW) ở người lọc máu?",
+    "reference": "Theo tiêu chuẩn chẩn đoán PEW, sụt cân không chủ ý 5% trong vòng 3 tháng hoặc 10% trong vòng 6 tháng (cũng như giảm khối cơ 5% trong 3 tháng hoặc 10% trong 6 tháng) là dấu hiệu cảnh báo suy dinh dưỡng ở người lọc máu."
+  },
+  {
+    "id": "CLIN-15",
+    "group": "lâm_sàng",
+    "question": "Người đang chạy thận nhân tạo có kèm bệnh Đái tháo đường thì nên ăn bao nhiêu đạm mỗi ngày?",
+    "reference": "Ở người trưởng thành chạy thận nhân tạo chu kỳ có kèm Đái tháo đường, nên duy trì lượng đạm ăn vào khoảng 1.0–1.2 g cho mỗi kg cân nặng mỗi ngày để giữ tình trạng dinh dưỡng ổn định."
+  },
+  {
+    "id": "CLIN-16",
+    "group": "lâm_sàng",
+    "question": "Người chạy thận nên chọn nguồn đạm động vật hay đạm thực vật? Tỷ lệ đạm chất lượng cao là bao nhiêu?",
+    "reference": "Trong khẩu phần đạm (khoảng 1.2 g/kg/ngày), ít nhất 50% nên là đạm có giá trị sinh học cao. Đồng thời khuyến khích kết hợp cả nguồn đạm thực vật và đạm động vật vì người chạy thận thường ăn ít rau quả và chất xơ."
+  },
+  {
+    "id": "CLIN-17",
+    "group": "lâm_sàng",
+    "question": "Ngoài Albumin, chỉ số Prealbumin và Cholesterol máu dưới mức nào thì gợi ý suy dinh dưỡng PEW?",
+    "reference": "Trong nhóm tiêu chuẩn sinh hóa của PEW ở người lọc máu duy trì, các ngưỡng gợi ý bao gồm Albumin máu dưới 3.8 g/dL, Prealbumin (transthyretin) máu dưới 30 mg/dL và Cholesterol máu dưới 100 mg/dL."
+  },
+  {
+    "id": "CLIN-18",
+    "group": "lâm_sàng",
+    "question": "Khi người chạy thận ăn ít hơn 1 g đạm/kg/ngày thì chỉ số nPCR (PNA) có còn chính xác không?",
+    "reference": "Không còn chính xác. Khi lượng đạm ăn vào dưới 1 g/kg/ngày, chỉ số PNA/nPCR có thể ước tính cao hơn lượng đạm thực tế ăn vào do hiện tượng dị hóa đạm nội sinh của cơ thể. Các hướng dẫn khuyến cáo duy trì PNA trên 1.2 g/kg/ngày."
+  },
+  {
+    "id": "CLIN-19",
+    "group": "lâm_sàng",
+    "question": "Khi nào người chạy thận nhân tạo được cân nhắc nuôi ăn qua ống thông (enteral tube feeding)?",
+    "reference": "Ở người bệnh thận mạn (bao gồm người chạy thận nhân tạo) bị ăn kém kéo dài mà tư vấn chế độ ăn và sữa bổ sung đường uống (ONS) không đáp ứng đủ nhu cầu đạm và năng lượng, bác sĩ có thể cân nhắc thử nuôi ăn qua ống thông tiêu hóa."
+  },
+  {
+    "id": "CLIN-20",
+    "group": "lâm_sàng",
+    "question": "Truyền dinh dưỡng trong lọc máu (IDPN) được cân nhắc dùng trong trường hợp nào?",
+    "reference": "Ở người chạy thận nhân tạo chu kỳ bị suy dinh dưỡng (PEW), bác sĩ có thể cân nhắc thử truyền dinh dưỡng tĩnh mạch trong lọc máu (IDPN) để cải thiện và duy trì tình trạng dinh dưỡng khi đường ăn uống và đường tiêu hóa hiện tại không đáp ứng đủ nhu cầu."
+  },
+  {
+    "id": "CLIN-21",
+    "group": "lâm_sàng",
+    "question": "Người chạy thận cần lưu ý gì về Canxi để tránh tăng Canxi máu?",
+    "reference": "Cần điều chỉnh tổng lượng Canxi (từ thực phẩm, viên bổ sung và thuốc gắn Phospho chứa Canxi) có tính đến thuốc Vitamin D và calcimimetics đang dùng để tránh tăng Canxi máu hoặc quá tải Canxi. Khi tăng Canxi máu, bác sĩ có thể giảm liều hoặc đổi sang thuốc gắn Phospho không chứa Canxi và giảm hoặc ngưng Vitamin D hoạt tính."
+  },
+  {
+    "id": "CLIN-22",
+    "group": "lâm_sàng",
+    "question": "Người chạy thận nhân tạo có cần uống thường quy Acid Folic (Folate) và Vitamin nhóm B để giảm homocysteine không?",
+    "reference": "Không. Khuyến cáo không bổ sung thường quy Folate (có hoặc không kèm Vitamin B-complex) cho người bệnh thận mạn giai đoạn 3–5D bị tăng homocysteine vì chưa có bằng chứng cho thấy giúp giảm biến cố tim mạch."
+  },
+  {
+    "id": "CLIN-23",
+    "group": "lâm_sàng",
+    "question": "Người chạy thận đang uống thuốc chống đông máu warfarin có được bổ sung Vitamin K không?",
+    "reference": "Không. Người bệnh thận mạn đang sử dụng thuốc chống đông kháng Vitamin K (như các thuốc nhóm warfarin) không nên uống bổ sung Vitamin K."
+  },
+  {
+    "id": "CLIN-24",
+    "group": "lâm_sàng",
+    "question": "Người chạy thận có nên uống bổ sung Kẽm (Zinc) và Selen (Selenium) thường xuyên không?",
+    "reference": "Không nên bổ sung thường quy Selen hoặc Kẽm ở người bệnh thận mạn giai đoạn 1–5D vì có rất ít bằng chứng cho thấy việc bổ sung giúp cải thiện tình trạng dinh dưỡng, tình trạng viêm hay vi chất."
+  },
+  {
+    "id": "CLIN-25",
+    "group": "lâm_sàng",
+    "question": "Người chạy thận nhân tạo có thể dùng Omega-3 (LC n-3 PUFA) với liều bao nhiêu để hỗ trợ giảm mỡ máu?",
+    "reference": "Ở người chạy thận nhân tạo chu kỳ, có thể cân nhắc kê bổ sung 1.3–4 g/ngày axit béo Omega-3 chuỗi dài (LC n-3 PUFA) để giúp giảm nồng độ triglyceride và LDL cholesterol, đồng thời tăng HDL trong máu."
+  },
+  {
+    "id": "FOOD-01",
+    "group": "thực_phẩm",
+    "question": "100g thịt heo nạc có bao nhiêu đạm, Phospho và Kali?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g thịt lợn (thịt heo) nạc có 19.0 g đạm (Protein), 190 mg Phospho và 341 mg Kali."
+  },
+  {
+    "id": "FOOD-02",
+    "group": "thực_phẩm",
+    "question": "Đậu hũ có nhiều đạm và Phospho không?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g đậu phụ (đậu hũ) có 10.9 g đạm (Protein), 85 mg Phospho và 121 mg Kali."
+  },
+  {
+    "id": "FOOD-03",
+    "group": "thực_phẩm",
+    "question": "Gạo nếp cái có bao nhiêu Natri, Vitamin C và Vitamin B12?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g gạo nếp cái có 3 mg Natri và 0 mg Vitamin C. Vitamin B12 được ghi là '-', nghĩa là chưa có dữ liệu phân tích, không có nghĩa là bằng 0."
+  },
+  {
+    "id": "FOOD-04",
+    "group": "thực_phẩm",
+    "question": "Rau muống và chuối tiêu có nhiều Kali không?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g rau muống có 331 mg Kali và 100 g chuối tiêu có 329 mg Kali."
+  },
+  {
+    "id": "FOOD-05",
+    "group": "thực_phẩm",
+    "question": "100g trứng gà có bao nhiêu năng lượng, đạm, Phospho và Kali?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g trứng gà có 166 KCal năng lượng, 14.8 g đạm (Protein), 210 mg Phospho và 176 mg Kali."
+  },
+  {
+    "id": "FOOD-06",
+    "group": "thực_phẩm",
+    "question": "100g thịt gà ta có bao nhiêu đạm, Phospho, Kali và Natri?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g thịt gà ta có 20.3 g đạm (Protein), 200 mg Phospho, 189 mg Kali và 70 mg Natri."
+  },
+  {
+    "id": "FOOD-07",
+    "group": "thực_phẩm",
+    "question": "So sánh hàm lượng đạm, Phospho, Kali và Natri trong 100g cá chép và 100g tôm đồng?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g cá chép có 16.0 g đạm, 184 mg Phospho, 397 mg Kali và 49 mg Natri. Còn 100 g tôm đồng có 18.4 g đạm, 150 mg Phospho, 316 mg Kali và 418 mg Natri."
+  },
+  {
+    "id": "FOOD-08",
+    "group": "thực_phẩm",
+    "question": "Khoai tây và quả cam loại nào có nhiều Kali hơn trên 100g?",
+    "reference": "Khoai tây có nhiều Kali hơn. Theo Bảng thành phần thực phẩm Việt Nam, 100 g khoai tây có 396 mg Kali (và 50 mg Phospho), trong khi 100 g cam có 108 mg Kali (và 23 mg Phospho)."
+  },
+  {
+    "id": "FOOD-09",
+    "group": "thực_phẩm",
+    "question": "100g bún có bao nhiêu năng lượng, đạm, Phospho, Kali và Natri?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g bún có 110 KCal năng lượng, 1.7 g đạm và 32 mg Phospho. Hàm lượng Kali và Natri được ghi là '-', tức là chưa có dữ liệu phân tích."
+  },
+  {
+    "id": "FOOD-10",
+    "group": "thực_phẩm",
+    "question": "100g bánh phở chứa bao nhiêu năng lượng, đạm, Phospho, Kali và Natri?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g bánh phở có 143 KCal năng lượng, 3.2 g đạm, 64 mg Phospho, 15 mg Kali và 3 mg Natri."
+  },
+  {
+    "id": "FOOD-11",
+    "group": "thực_phẩm",
+    "question": "100g khoai lang có bao nhiêu năng lượng, Phospho và Kali?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g khoai lang có 119 KCal năng lượng, 0.8 g đạm, 49 mg Phospho và 210 mg Kali."
+  },
+  {
+    "id": "FOOD-12",
+    "group": "thực_phẩm",
+    "question": "Đậu xanh có nhiều đạm, Phospho và Kali không?",
+    "reference": "Đậu xanh chứa rất nhiều đạm, Phospho và Kali. Theo Bảng thành phần thực phẩm Việt Nam, 100 g đậu xanh có 328 KCal, 23.4 g đạm, 377 mg Phospho và 1132 mg Kali."
+  },
+  {
+    "id": "FOOD-13",
+    "group": "thực_phẩm",
+    "question": "100g đậu đen hạt có bao nhiêu đạm, Phospho, Kali và Natri?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g đậu đen hạt có 325 KCal, 24.2 g đạm và 354 mg Phospho. Hàm lượng Kali và Natri được ghi là '-', nghĩa là chưa có dữ liệu phân tích."
+  },
+  {
+    "id": "FOOD-14",
+    "group": "thực_phẩm",
+    "question": "100g lạc hạt (đậu phộng) có bao nhiêu năng lượng, đạm, Phospho và Kali?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g lạc hạt (đậu phộng) có 573 KCal năng lượng, 27.5 g đạm, 420 mg Phospho và 421 mg Kali."
+  },
+  {
+    "id": "FOOD-15",
+    "group": "thực_phẩm",
+    "question": "100g cải bắp (bắp cải) có bao nhiêu Phospho, Kali và Natri?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g cải bắp (bắp cải) có 29 KCal, 1.8 g đạm, 31 mg Phospho, 190 mg Kali và 28 mg Natri."
+  },
+  {
+    "id": "FOOD-16",
+    "group": "thực_phẩm",
+    "question": "Bí đao (bí xanh) có nhiều Kali và Phospho không?",
+    "reference": "Bí đao (bí xanh) có lượng Phospho và Kali tương đối thấp. Theo Bảng thành phần thực phẩm Việt Nam, 100 g bí đao có 12 KCal, 0.6 g đạm, 23 mg Phospho, 150 mg Kali và 13 mg Natri."
+  },
+  {
+    "id": "FOOD-17",
+    "group": "thực_phẩm",
+    "question": "100g bí ngô có bao nhiêu Phospho và Kali?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g bí ngô có 27 KCal, 16 mg Phospho, 349 mg Kali và 8 mg Natri."
+  },
+  {
+    "id": "FOOD-18",
+    "group": "thực_phẩm",
+    "question": "100g cà rốt có bao nhiêu Phospho, Kali và Natri?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g cà rốt có 39 KCal, 1.5 g đạm, 39 mg Phospho, 266 mg Kali và 52 mg Natri."
+  },
+  {
+    "id": "FOOD-19",
+    "group": "thực_phẩm",
+    "question": "100g cà chua có bao nhiêu năng lượng, Phospho và Kali?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g cà chua có 20 KCal năng lượng, 26 mg Phospho, 275 mg Kali và 12 mg Natri."
+  },
+  {
+    "id": "FOOD-20",
+    "group": "thực_phẩm",
+    "question": "100g su hào chứa bao nhiêu Phospho, Kali và Natri?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g su hào có 37 KCal, 2.8 g đạm, 50 mg Phospho, 321 mg Kali và 53 mg Natri."
+  },
+  {
+    "id": "FOOD-21",
+    "group": "thực_phẩm",
+    "question": "100g đu đủ chín có bao nhiêu Phospho và Kali?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g đu đủ chín có 36 KCal, 1.0 g đạm, 32 mg Phospho, 221 mg Kali và 4 mg Natri."
+  },
+  {
+    "id": "FOOD-22",
+    "group": "thực_phẩm",
+    "question": "100g táo ta có bao nhiêu Phospho, Kali và Natri?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g táo ta có 38 KCal, 0.8 g đạm, 25 mg Phospho, 250 mg Kali và 3 mg Natri."
+  },
+  {
+    "id": "FOOD-23",
+    "group": "thực_phẩm",
+    "question": "100g thịt bò loại I có bao nhiêu đạm, Phospho, Kali và Natri?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g thịt bò loại I có 118 KCal, 21.0 g đạm, 226 mg Phospho, 378 mg Kali và 83 mg Natri."
+  },
+  {
+    "id": "FOOD-24",
+    "group": "thực_phẩm",
+    "question": "100g thịt vịt có bao nhiêu năng lượng, đạm, Phospho và Kali?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g thịt vịt có 267 KCal, 17.8 g đạm, 145 mg Phospho, 209 mg Kali và 63 mg Natri."
+  },
+  {
+    "id": "FOOD-25",
+    "group": "thực_phẩm",
+    "question": "100g cá thu có bao nhiêu đạm, Phospho, Kali và Natri?",
+    "reference": "Theo Bảng thành phần thực phẩm Việt Nam, 100 g cá thu có 166 KCal, 18.2 g đạm, 90 mg Phospho, 486 mg Kali và 110 mg Natri."
+  }
+]

@@ -62,5 +62,8 @@ def build_vector_store() -> VectorStoreIndex:
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+    )
     build_vector_store()
