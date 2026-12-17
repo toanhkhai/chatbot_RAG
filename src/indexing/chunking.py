@@ -8,10 +8,8 @@ from llama_index.core.schema import BaseNode, Document
 
 PARSED_PATH = Path("data/parsed/documents.jsonl")
 CHUNKS_PATH = Path("data/chunks/nodes.jsonl")
-logger = logging.getLogger(__name__)
 
-
-def _load_documents() -> list[Document]:
+def load_documents() -> list[Document]:
     documents: list[Document] = []
     with PARSED_PATH.open(encoding="utf-8") as stream:
         for line in stream:
@@ -22,7 +20,7 @@ def _load_documents() -> list[Document]:
     return documents
 
 
-def _run_pipeline(documents: list[Document], chunk_size: int, chunk_overlap: int) -> list[BaseNode]:
+def run_pipeline(documents: list[Document], chunk_size: int, chunk_overlap: int) -> list[BaseNode]:
     if not documents:
         return []
     pipeline = IngestionPipeline(
@@ -34,9 +32,16 @@ def _run_pipeline(documents: list[Document], chunk_size: int, chunk_overlap: int
     return list(pipeline.run(documents=documents))
 
 
+def save_nodes(nodes: list[BaseNode]) -> None:
+    CHUNKS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with CHUNKS_PATH.open("w", encoding="utf-8") as stream:
+        for node in nodes:
+            stream.write(json.dumps(node.to_dict(), ensure_ascii=False) + "\n")
+
+
 def chunk_documents() -> list[BaseNode]:
     """Đọc tài liệu -> chia chunks (y khoa: 512, bảng thực phẩm: 2048) -> lưu JSONL."""
-    documents = _load_documents()
+    documents = load_documents()
 
     # Tách riêng tài liệu y khoa và bảng thực phẩm để áp dụng chunk_size phù hợp.
     clinical_docs: list[Document] = []
@@ -47,27 +52,15 @@ def chunk_documents() -> list[BaseNode]:
         else:
             clinical_docs.append(doc)
     # Y khoa chia nhỏ (512) để bám sát từng khuyến cáo; bảng thực phẩm giữ 2048 để gom trọn 1 trang (cả 2 bảng) vào 1 chunk.
-    clinical_nodes = _run_pipeline(clinical_docs, chunk_size=512, chunk_overlap=64)
-    food_nodes = _run_pipeline(food_docs, chunk_size=2048, chunk_overlap=128)
+    clinical_nodes = run_pipeline(clinical_docs, chunk_size=512, chunk_overlap=64)
+    food_nodes = run_pipeline(food_docs, chunk_size=2048, chunk_overlap=128)
     nodes = clinical_nodes + food_nodes
     if not nodes:
         raise ValueError("Pipeline không tạo được chunk nào.")
 
     save_nodes(nodes)
-    logger.info("Đã chia %s trang thành %s chunks tại %s", len(documents), len(nodes), CHUNKS_PATH)
     return nodes
 
 
-def save_nodes(nodes: list[BaseNode]) -> None:
-    CHUNKS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with CHUNKS_PATH.open("w", encoding="utf-8") as stream:
-        for node in nodes:
-            stream.write(json.dumps(node.to_dict(), ensure_ascii=False) + "\n")
-
-
 if __name__ == "__main__":
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
-    )
     chunk_documents()

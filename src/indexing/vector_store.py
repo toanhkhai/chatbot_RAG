@@ -1,7 +1,5 @@
 import json
-import logging
 from pathlib import Path
-
 import chromadb
 from dotenv import load_dotenv
 from llama_index.core import StorageContext, VectorStoreIndex
@@ -12,8 +10,6 @@ from llama_index.vector_stores.chroma import ChromaVectorStore
 CHUNKS_PATH = Path("data/chunks/nodes.jsonl")
 VECTOR_STORE_PATH = Path("vector_database/chroma_db")
 COLLECTION_NAME = "nutrition_v1"
-logger = logging.getLogger(__name__)
-
 
 def load_nodes() -> list[TextNode]:
     """Đọc các TextNode đã lưu trong JSONL để nạp vào Chroma."""
@@ -24,7 +20,7 @@ def load_nodes() -> list[TextNode]:
                 nodes.append(TextNode.from_dict(json.loads(line)))
     if not nodes:
         raise ValueError("File chunks rỗng; cần chạy chunking trước.")
-    return nodes
+    return nodes #chunk
 
 
 def build_vector_store() -> VectorStoreIndex:
@@ -57,13 +53,10 @@ def build_vector_store() -> VectorStoreIndex:
         embed_model=embedding_model,
         show_progress=True,
     )
-    logger.info("Đã nạp %s chunks vào collection %s", len(nodes), collection.name)
     return index
 
 
 if __name__ == "__main__":
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
-    )
     build_vector_store()
+
+# nạp các chunks (nodes) từ ổ cứng vào vector database

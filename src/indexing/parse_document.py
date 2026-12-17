@@ -1,16 +1,12 @@
 import json
-import logging
 import os
 from pathlib import Path
-
 from dotenv import load_dotenv
 from llama_cloud import LlamaCloud
 from llama_index.core.schema import Document
 
 RAW_DIR = Path("data/raw")
 PARSED_PATH = Path("data/parsed/documents.jsonl")
-logger = logging.getLogger(__name__)
-
 
 def parse_document() -> list[Document]:
     load_dotenv()
@@ -27,7 +23,6 @@ def parse_document() -> list[Document]:
             else:
                 parse_tier = "agentic"
 
-            logger.info("Đang parse %s (tier=%s)...", pdf_path.name, parse_tier)
             uploaded_file = client.files.create(file=pdf_path, purpose="parse")
             result = client.parsing.parse(
                 file_id=uploaded_file.id,
@@ -92,13 +87,8 @@ def parse_document() -> list[Document]:
         for doc in documents:
             file.write(json.dumps(doc.to_dict(), ensure_ascii=False) + "\n")
 
-    logger.info("Đã lưu %s trang tại %s", len(documents), PARSED_PATH)
     return documents
 
 
 if __name__ == "__main__":
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
-    )
     parse_document()

@@ -64,18 +64,23 @@ async def rewrite_question(llm_client: OpenAI,chat_history: list[ChatMessage],qu
 
 # Truy xuất tài liệu (Hybrid Search + Rerank trên GPU)
 def search_and_rerank(search_query: str) -> list[NodeWithScore]:
-    """Tìm top 10 đoạn tài liệu bằng Hybrid Search, sau đó dùng Reranker chọn ra top 5 đoạn tốt nhất."""
-    hybrid_retriever, reranker = get_retrieval_components()
+    """Tìm top 10 đoạn bằng Hybrid Search rồi Rerank chọn top 5; tách theo doc_type nếu là câu hỏi ghép."""
+    retrievers, reranker = get_retrieval_components()
 
-    # Bước 4.1: Tìm kiếm kết hợp Vector (ChromaDB) + BM25 (nodes.jsonl) -> lấy top 10 đoạn.
-    retrieved_chunks = hybrid_retriever.retrieve(search_query)
+    # Nếu câu hỏi ghép cả thực phẩm và lâm sàng (ngăn bởi '|'), lấy 3 đoạn thực phẩm + 2 đoạn lâm sàng.
+    if "|" in search_query:
+        food_part, clinical_part = [part.strip() for part in search_query.split("|", 1)]
+        if food_part and clinical_part:
+            food_hits = retrievers["food"].retrieve(food_part)
+            food_top = reranker.postprocess_nodes(food_hits, query_str=food_part)[:3]
 
-    # Bước 4.2: Chấm điểm lại trên GPU bằng Vietnamese_Reranker -> chọn top 5 đoạn.
-    selected_chunks = reranker.postprocess_nodes(
-        retrieved_chunks,
-        query_str=search_query,
-    )
-    return selected_chunks
+            clinical_hits = retrievers["clinical"].retrieve(clinical_part)
+            clinical_top = reranker.postprocess_nodes(clinical_hits, query_str=clinical_part)[:2]
+            return food_top + clinical_top
+
+    # Luồng tiêu chuẩn: Hybrid Search trên toàn kho (top 10) -> Rerank (top 5).
+    retrieved_chunks = retrievers["all"].retrieve(search_query)
+    return reranker.postprocess_nodes(retrieved_chunks, query_str=search_query)
 
 
 # Hàm chính xử lý 1 lượt hỏi đáp RAG.
